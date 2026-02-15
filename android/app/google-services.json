@@ -1,0 +1,57 @@
+{
+  "project_info": {
+    "project_number": "982366194474",
+    "project_id": "guardianangel-86997",
+    "storage_bucket": "guardianangel-86997.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:982366194474:android:81dba8ae103a7104e46c53",
+        "android_client_info": {
+          "package_name": "com.example.guardian_angel"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDxGTnn4kvJQ4GC19oTvve_qWom6YoNSiM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:982366194474:android:d25c798346e445e4e46c53",
+        "android_client_info": {
+          "package_name": "com.example.sound_analysis_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "982366194474-n2ftsnl1tboq3jk3krulfgnir02jvsrt.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.sound_analysis_app",
+            "certificate_hash": "94fdfe4fcd873758cc92a4c4a0fa3217a58b2d07"
+          }
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDxGTnn4kvJQ4GC19oTvve_qWom6YoNSiM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
