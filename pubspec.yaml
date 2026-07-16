@@ -1,5 +1,5 @@
 name: sound_analysis_app
-description: "A new Flutter project."
+description: "Guardian Angel Child — Android-only safety monitoring app."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -38,11 +38,13 @@ dependencies:
   permission_handler: ^11.4.0
   sqflite: ^2.4.2
   path_provider: ^2.1.5
+  sensors_plus: ^4.0.0
+  pedometer: ^4.0.1
+  flutter_local_notifications: ^19.5.0
   flutter_background_service: ^5.1.0
   flutter_sound: ^9.28.0
   flutter_background_service_android: ^6.3.1
   path: ^1.9.1
-  flutter_local_notifications: ^19.5.0
   firebase_core: ^4.3.0
   google_sign_in: ^6.1.6
   http: ^1.6.0
@@ -58,6 +60,12 @@ dependencies:
   shared_preferences: ^2.5.3
   uuid: ^4.5.2
   geolocator: ^14.0.2
+  googleapis: ^15.0.0
+  googleapis_auth: ^2.0.0
+
+  url_launcher: ^6.2.6
+  encrypt: ^5.0.3
+  battery_plus: ^7.0.0
 
 dev_dependencies:
   flutter_test:

@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import 'dart:io';
 
 class SoundLog {
   final String filePath;
@@ -23,6 +24,30 @@ class SoundLog {
 }
 
 class SoundDB {
+    /// Delete all logs with status 'uploaded' and remove their files
+    Future<void> deleteUploadedLogsAndFiles() async {
+      final db = await database;
+      final uploadedLogs = await db.query('logs', where: 'status = ?', whereArgs: ['uploaded']);
+      for (final log in uploadedLogs) {
+        final filePath = log['filePath'] as String?;
+        if (filePath != null) {
+          try {
+            final file = File(filePath);
+            if (await file.exists()) {
+              await file.delete();
+              print('[CLEANUP] Deleted file: $filePath');
+            } else {
+              print('[CLEANUP] File not found: $filePath');
+            }
+          } catch (e) {
+            print('[CLEANUP] Error deleting file $filePath: $e');
+          }
+        }
+        print('[CLEANUP] Deleting log: $log');
+      }
+      final count = await db.delete('logs', where: 'status = ?', whereArgs: ['uploaded']);
+      print('[CLEANUP] Deleted $count uploaded logs from database.');
+    }
   static final SoundDB instance = SoundDB._();
   static Database? _db;
 

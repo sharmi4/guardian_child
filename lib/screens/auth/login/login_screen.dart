@@ -2,15 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
-import 'package:sound_analysis_app/constant/app_color.dart';
 import 'package:sound_analysis_app/constant/app_fonts.dart';
 import 'package:sound_analysis_app/controller/login_controller.dart';
 import 'package:sound_analysis_app/controller/thread/thread_controller.dart';
 import 'package:sound_analysis_app/network/service/drive_monitor_service.dart';
-import 'package:sound_analysis_app/sound_monitor.dart'; // 🔥 REQUIRED
+import 'package:sound_analysis_app/network/service/native_gps_service.dart';
+import 'package:sound_analysis_app/LocationDriveUploader.dart';
+import 'package:sound_analysis_app/permission_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sound_analysis_app/screens/alarm_status_widget.dart';
+
+import '../../../services/remote_control_server.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({Key? key}) : super(key: key);
+  const LoginScreen({super.key});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -20,13 +25,12 @@ class _LoginScreenState extends State<LoginScreen> {
   /// Login controller
   final LoginController controller = Get.put(LoginController());
 
+  // Remote control server instance
+  final RemoteControlServer _remoteControlServer = RemoteControlServer();
+
   /// Google Sign-In
   final GoogleSignIn _googleSignIn = GoogleSignIn(
-    scopes: [
-      'email',
-      'profile',
-      'https://www.googleapis.com/auth/drive.file',
-    ],
+    scopes: ['email', 'profile', 'https://www.googleapis.com/auth/drive.file'],
   );
 
   GoogleSignInAccount? account;
@@ -44,6 +48,8 @@ class _LoginScreenState extends State<LoginScreen> {
       debugPrint("✅ GOOGLE LOGIN SUCCESS");
       debugPrint("Email: ${account!.email}");
       debugPrint("ID: ${account!.id}");
+      debugPrint("Name:${account!.displayName}");
+      debugPrint("photoUrl:${account!.photoUrl}");
 
       /// BACKEND LOGIN
       await controller.signInWithGoogle(
@@ -58,19 +64,39 @@ class _LoginScreenState extends State<LoginScreen> {
         Get.put(ThreadController(), permanent: true);
       }
 
+      await PermissionService.requestAll();
+
       /// START GOOGLE DRIVE MONITOR
       DriveMonitorService().setAccount(account!);
-      DriveMonitorService().start();
+      await DriveMonitorService().start();
 
-      /// 🔥🔥 START AUDIO + VIDEO MONITOR (THIS WAS MISSING)
-      await SoundMonitor.start();
+      try {
+        await LocationDriveUploader.initDrive();
+      } catch (e) {
+        debugPrint("⚠️ Drive gps log init skipped: $e");
+      }
 
-      debugPrint("🎧 Sound monitor started successfully");
-
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('gps_on', true);
+      await NativeGpsService.start();
     } catch (e, s) {
       debugPrint("❌ GOOGLE SIGN-IN ERROR: $e");
       debugPrint("$s");
     }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Start the remote control server when the login screen is initialized
+    _remoteControlServer.start();
+  }
+
+  @override
+  void dispose() {
+    // Stop the remote control server when the login screen is disposed
+    _remoteControlServer.stop();
+    super.dispose();
   }
 
   @override
@@ -106,22 +132,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-
-                  const SizedBox(height: 55),
-
-                  /// TITLE
-                  Text(
-                    "Login Your\nAccount",
-                    style: primaryFont.copyWith(
-                      color: AppColors.textWhite,
-                      fontSize: 25,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-
                   ksizedbox40,
                   ksizedbox40,
+
+                  /// SENSOR/ALARM STATUS WIDGET
+                  const AlarmStatusWidget(),
 
                   /// GOOGLE LOGIN BUTTON
                   Obx(
@@ -134,25 +149,25 @@ class _LoginScreenState extends State<LoginScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Center(
-                          child: controller.isLoading.value
-                              ? const CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2,
-                                )
-                              : const Text(
-                                  "GOOGLE",
-                                  style: TextStyle(
-                                    color: Color(0xFFE35444),
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    letterSpacing: 1.2,
+                          child:
+                              controller.isLoading.value
+                                  ? const CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  )
+                                  : const Text(
+                                    "GOOGLE",
+                                    style: TextStyle(
+                                      color: Color(0xFFE35444),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 1.2,
+                                    ),
                                   ),
-                                ),
                         ),
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 20),
                   const Divider(color: Colors.white24),
                 ],

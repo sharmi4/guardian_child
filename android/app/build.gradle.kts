@@ -19,6 +19,12 @@ android {
         jvmTarget = JavaVersion.VERSION_11.toString()
     }
 
+    packaging {
+        resources {
+            excludes += "META-INF/DEPENDENCIES"
+        }
+    }
+
     defaultConfig {
         applicationId = "com.example.sound_analysis_app"
         minSdk = 24
@@ -71,5 +77,10 @@ dependencies {
     implementation("com.google.api-client:google-api-client-android:1.34.0")
     implementation("com.google.http-client:google-http-client-gson:1.43.3")
     implementation("com.google.apis:google-api-services-drive:v3-rev20230822-2.0.0")
+    implementation ("com.google.android.gms:play-services-auth:20.7.0")
+    implementation ("com.google.api-client:google-api-client-android:1.34.0")
+    implementation ("com.google.android.gms:play-services-location:21.0.1")
+
+    implementation ("com.squareup.okhttp3:okhttp:4.12.0")
 
 }

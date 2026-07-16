@@ -6,7 +6,7 @@ import 'package:sound_analysis_app/model/add_bag/add_bag_model.dart';
 import 'package:uuid/uuid.dart';
 
 class AddyourbagScreen extends StatefulWidget {
-  const AddyourbagScreen({Key? key}) : super(key: key);
+  const AddyourbagScreen({super.key});
 
   @override
   State<AddyourbagScreen> createState() => _AddyourbagScreenState();
@@ -55,17 +55,25 @@ class _AddyourbagScreenState extends State<AddyourbagScreen> {
               Row(
                 children: const [
                   CircleAvatar(
-                    backgroundImage: AssetImage('assets/images/profile_image.png'),
+                    backgroundImage: AssetImage(
+                      'assets/images/profile_image.png',
+                    ),
                     radius: 20,
                   ),
                   SizedBox(width: 10),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text("Good Morning,", style: TextStyle(color: Colors.white70)),
+                      Text(
+                        "Good Morning,",
+                        style: TextStyle(color: Colors.white70),
+                      ),
                       Text(
                         "Natarajan Perumal",
-                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -101,20 +109,24 @@ class _AddyourbagScreenState extends State<AddyourbagScreen> {
                 return DropdownButtonFormField<int>(
                   dropdownColor: Colors.grey[900],
                   decoration: _inputDecoration("Select Bag"),
-                  value: controller.selectedBagId.value == 0
-                      ? null
-                      : controller.selectedBagId.value,
-                  items: controller.getbaglistdata.map((bag) {
-                    return DropdownMenuItem<int>(
-                      value: bag.id,
-                      child: Text(
-                        bag.bagName ?? "",
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                    );
-                  }).toList(),
+                  value:
+                      controller.selectedBagId.value == 0
+                          ? null
+                          : controller.selectedBagId.value,
+                  items:
+                      controller.getbaglistdata.map((bag) {
+                        return DropdownMenuItem<int>(
+                          value: bag.id,
+                          child: Text(
+                            bag.bagName,
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                        );
+                      }).toList(),
                   onChanged: (value) {
-                    controller.selectedBagId.value = value!;
+                    if (value != null) {
+                      controller.selectedBagId.value = value;
+                    }
                   },
                 );
               }),
@@ -132,7 +144,7 @@ class _AddyourbagScreenState extends State<AddyourbagScreen> {
                   style: const TextStyle(color: Colors.white),
                   decoration: _inputDecoration("Bag SKU"),
                   controller: TextEditingController(
-                    text: selectedBag?.skuNumber ?? "",
+                    text: selectedBag?.skuNumber ?? '',
                   ),
                 );
               }),
@@ -145,43 +157,75 @@ class _AddyourbagScreenState extends State<AddyourbagScreen> {
                   width: double.infinity,
                   height: 50,
                   child: ElevatedButton(
-                    onPressed: controller.isLoading.value
-                        ? null
-                        : () {
-                            if (controller.selectedBagId.value == 0) {
-                              Get.rawSnackbar(
-                                backgroundColor: Colors.red,
-                                messageText: const Text(
-                                  "Please select a bag",
-                                  style: TextStyle(color: Colors.white),
-                                ),
+                    onPressed:
+                        controller.isLoading.value
+                            ? null
+                            : () async {
+                              if (controller.selectedBagId.value == 0) {
+                                Get.rawSnackbar(
+                                  backgroundColor: Colors.red,
+                                  messageText: const Text(
+                                    'Please select a bag',
+                                    style: TextStyle(color: Colors.white),
+                                  ),
+                                );
+                                return;
+                              }
+
+                              if (controller.getbaglistdata.isEmpty) {
+                                Get.rawSnackbar(
+                                  backgroundColor: Colors.orange,
+                                  messageText: const Text(
+                                    'Bag list is still loading. Please wait a moment.',
+                                    style: TextStyle(color: Colors.white),
+                                  ),
+                                );
+                                return;
+                              }
+
+                              final selectedBag = controller.getbaglistdata
+                                  .firstWhereOrNull(
+                                    (b) =>
+                                        b.id == controller.selectedBagId.value,
+                                  );
+
+                              if (selectedBag == null) {
+                                Get.rawSnackbar(
+                                  backgroundColor: Colors.red,
+                                  messageText: const Text(
+                                    'Selected bag was not found. Please try again.',
+                                    style: TextStyle(color: Colors.white),
+                                  ),
+                                );
+                                return;
+                              }
+
+                              final addBagModel = AddBagModel(
+                                unique_id: generateBagUniqueId(),
+                                bag_name: selectedBag.bagName,
+                                sku_number: selectedBag.skuNumber,
                               );
-                              return;
-                            }
 
-                            final selectedBag = controller.getbaglistdata
-                                .firstWhere((b) => b.id == controller.selectedBagId.value);
-
-                            final addBagModel = AddBagModel(
-                              unique_id: generateBagUniqueId(),
-                              bag_name: selectedBag.bagName ?? "",
-                              sku_number: selectedBag.skuNumber ?? "",
-                            );
-
-                            controller.addBag(addbagmodel: addBagModel);
-                          },
+                              await controller.addBag(addbagmodel: addBagModel);
+                            },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.purpleAccent,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: controller.isLoading.value
-                        ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text(
-                            "Add Bag",
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                          ),
+                    child:
+                        controller.isLoading.value
+                            ? const CircularProgressIndicator(
+                              color: Colors.white,
+                            )
+                            : const Text(
+                              'Add Bag',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                   ),
                 );
               }),

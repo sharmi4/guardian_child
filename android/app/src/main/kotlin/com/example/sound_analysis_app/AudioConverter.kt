@@ -10,6 +10,30 @@ import java.io.IOException
 import java.nio.ByteBuffer
 
 object AudioConverter {
+
+        // Encrypt a file using AES/CBC/PKCS5Padding. Returns path to encrypted file.
+        fun encryptFileAES(context: Context, inputPath: String): String {
+            val keyBytes = ByteArray(16) { 0x42.toByte() } // Example static key (replace securely!)
+            val ivBytes = ByteArray(16) { 0x24.toByte() }  // Example static IV (replace securely!)
+            val keySpec = javax.crypto.spec.SecretKeySpec(keyBytes, "AES")
+            val ivSpec = javax.crypto.spec.IvParameterSpec(ivBytes)
+            val cipher = javax.crypto.Cipher.getInstance("AES/CBC/PKCS5Padding")
+            cipher.init(javax.crypto.Cipher.ENCRYPT_MODE, keySpec, ivSpec)
+
+            val inputFile = File(inputPath)
+            // Save encrypted file with .mp4 extension so backend accepts it
+            val encryptedFile = File(inputFile.parent, inputFile.nameWithoutExtension + "_enc.mp4")
+
+            inputFile.inputStream().use { fis ->
+                encryptedFile.outputStream().use { fos ->
+                    val cipherOut = javax.crypto.CipherOutputStream(fos, cipher)
+                    fis.copyTo(cipherOut)
+                    cipherOut.flush()
+                    cipherOut.close()
+                }
+            }
+            return encryptedFile.absolutePath
+        }
     private const val TAG = "AudioConverter"
 
     // Convert an AAC-in-MP4 (.m4a) file to WAV (PCM 16-bit little-endian)

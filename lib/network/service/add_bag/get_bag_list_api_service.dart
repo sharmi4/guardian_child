@@ -1,12 +1,11 @@
 import 'package:dio/dio.dart';
-import 'package:http/http.dart';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sound_analysis_app/getUnsafeDio.dart';
 import 'package:sound_analysis_app/network/baseurl/base_url.dart';
 
 class GetBagListApiService extends BaseUrl {
-
-  Future  GetbaglistApiService() async {
+  Future GetbaglistApiService() async {
     try {
       final dio = getUnsafeDio();
 
